@@ -6,6 +6,6 @@ Skip summarization of this branch, yet have a region for this if-statement, that
     * Case two sided-if with "new" in both of them: 
 In this case no region is created.
     * Case two sided-if with "new" in one of them:
-In this case create skip the summarization of this if-branch while keeping the summary for the other side. A region is still created.
+In this case create skip the summarization of this if-branch while keeping the summary for the other side. A region is still created, and summary for the branch where the "new" instruction is, is just the pathLabel. This label should be used by SPFCases.
 
 * Case of Complex Regions:
