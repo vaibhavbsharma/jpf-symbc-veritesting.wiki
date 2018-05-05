@@ -14,3 +14,4 @@ public int simpleRegionThrowsException(int i) {
 ```
 
 The control-flow graph of ```simpleRegionThrowsException(I)I``` is as below:
+![a](https://github.com/vaibhavbsharma/jpf-symbc-veritesting/wiki/figures/simpleRegionThrowsException-then.pdf)
