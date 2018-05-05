@@ -31,5 +31,5 @@ This control-flow graph shows that throwing the exception on the `else` side cau
 
 As we can see, the meet point in BB9 corresponds to the source code and is the immediate post-dominator of BB3.
 
-Conclusion: Replacing `throw` instructions with noops in a multi-path region will let us find the correct meet point of the region only if the `throw` occurs on the `else` side of the branch. This is because if a `throw` occurs on the `then` side of a branch, the unexceptional code on the `else` side will not have a `goto` to jump to the meet point of the region. 
+Conclusion: Replacing `throw` instructions with noops in a multi-path region will let us find the correct meet point of the region only if the `throw` occurs on the `else` side of the branch. If a `throw` occurs on the `then` side of a branch, the unexceptional code on the `else` side will not have a `goto` to jump to the meet point of the region. 
 
