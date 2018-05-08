@@ -1,3 +1,5 @@
+This post only describes user-defined exceptions. JVM exceptions are handled in WALA IR as being edges created from Potentially Excepting Instructions (PEI) to the exit node.
+
 I've been trying to figure out if and how we can find the correct meet point of a multi-path region even if the region contains a thrown exception. The meet point will always be the immediate post-dominator of the branching node in the control-flow graph. At the source-level, the meet point corresponds to the first line of source code that appears after the closing curly brace of the branch where the region starts. This post addresses meet point computation of exceptional regions at the Java bytecode level.
 
 Consider the following source code:
@@ -32,4 +34,35 @@ This control-flow graph shows that throwing the exception on the `else` side cau
 As we can see, the meet point in BB9 corresponds to the source code and is the immediate post-dominator of BB3.
 
 Conclusion: Replacing `throw` instructions with noops in a multi-path region will let us find the correct meet point of the region only if the `throw` occurs on the `else` side of the branch. If a `throw` occurs on the `then` side of a branch, the unexceptional code on the `else` side will not have a `goto` to jump to the meet point of the region. 
+
+On second thought, I've realized that if a multi-path region has at least two unexceptional execution paths, removing incoming exceptional edges to the exit node will allow us to find the meet point of the multi-path region. This is also useful because veritesting will be useful if we have at least two unexceptional paths in a multi-path region.
+
+Here's an example. Consider the following code:
+```java
+    public int nestedRegionThrowsException(int x) {
+        int count = -1;
+        if (x < 0) {
+            count = 0;
+//            throw new NullPointerException("negative");
+        } else {
+            if (x == 0) throw new NullPointerException("zero");
+            else {
+                if (x == 1) throw new NullPointerException("one");
+                else if (x == 2) throw new NullPointerException("two");
+                else count = 1;
+            }
+        }
+        return count;
+    }
+```
+The CFG for this at the WALA IR-level is as follows:
+![nestedRegionThrowsException-2-unexceptional-paths](https://github.com/vaibhavbsharma/jpf-symbc-veritesting/wiki/figures/nestedRegionThrowsException-2-unexceptional-paths.jpg)
+
+If we comment out the ```count = 0``` and instead uncomment the ```throw new NullPointerException("negative");```, the outermost multi-path region will be left with only 1 unexceptional path. The CFG for it is as follows:
+
+![nestedRegionThrowsException-1-unexceptional-path](https://github.com/vaibhavbsharma/jpf-symbc-veritesting/wiki/figures/nestedRegionThrowsException-1-unexceptional-path.jpg)
+
+Conclusion: We can get away with not summarizing everything after the multi-path region up to the exit node if the multi-path region has at least two unexceptional paths. 
+
+
 
