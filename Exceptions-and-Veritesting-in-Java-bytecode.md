@@ -64,5 +64,18 @@ If we comment out the ```count = 0``` and instead uncomment the ```throw new Nul
 
 Conclusion: We can get away with not summarizing everything after the multi-path region up to the exit node if the multi-path region has at least two unexceptional paths. 
 
+Updates (05/18/2018):
+Consider the following code:
+```java
+public int twoArrayLoads(int index1, int index2, int symint) throws ArrayIndexOutOfBoundsException {
+        int[] x = {300};
+        int ret;
+        if (symint > 0) ret = x[index1];
+        else ret = x[index2];
+        return ret;
+    }
+```
+Its corresponding CFG drawn by WALA with the Potentially Excepting Instruction edges removed is as follows:
+![twoArrayLoads-declaredException](https://github.com/vaibhavbsharma/jpf-symbc-veritesting/wiki/figures/twoArrayLoads-declaredException.jpg)
 
 
